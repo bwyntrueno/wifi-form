@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Wi-Fi Dead-Zone Reporter</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background-color: #f1f5f9; display: flex; justify-content: center; padding: 40px 20px; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); width: 100%; max-width: 450px; }
+        h2 { margin-top: 0; color: #0f172a; font-size: 22px; margin-bottom: 5px; }
+        p { color: #64748b; font-size: 14px; margin-top: 0; margin-bottom: 25px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px; color: #1e293b; }
+        input[type="text"], select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; background: #fff; color: #334155; }
+        input[type="text"]:focus, select:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: transparent; }
+
+        fieldset { border: 1px solid #cbd5e1; border-radius: 4px; padding: 12px 15px; margin: 0; }
+        legend { font-size: 14px; font-weight: bold; color: #1e293b; padding: 0 5px; }
+        .radio-option { display: flex; align-items: center; margin-bottom: 10px; }
+        .radio-option:last-child { margin-bottom: 0; }
+        .radio-option input { margin-right: 10px; cursor: pointer; }
+        .radio-option label { font-weight: normal; color: #334155; margin-bottom: 0; cursor: pointer; }
+
+        button { background-color: #2563eb; color: white; padding: 10px 24px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+        button:hover { background-color: #1d4ed8; }
+        #status { margin-top: 15px; font-weight: bold; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Wi-Fi Connectivity Report</h2>
+    <p>Input your report on connectivity across campus.</p>
+    
+    <form id="wifiForm">
+        <div class="form-group">
+            <label for="reporterName">Full Name / Student ID</label>
+            <input type="text" id="reporterName" name="reporterName" placeholder="e.g., Juan Dela Cruz" required>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Campus Location of Issue</label>
+            <select id="location" name="location" required>
+                <option value="" disabled selected>Select a campus zone...</option>
+                <option value="Main Library">Library</option>
+                <option value="JFH Building">JFH Building</option>
+                <option value="ICTC Building">ICTC Building</option>
+                <option value="Gymnasium / Sports Complex">Gymnasium / Sports Complex</option>
+                <option value="Student Plaza / Courtyard">Student Plaza / Courtyard</option>
+                <option value="Ayuntamiento">Ayuntamiento</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <fieldset>
+                <legend>Affected Device Type</legend>
+                <div class="radio-option">
+                    <input type="radio" id="laptop" name="deviceType" value="Laptop" checked>
+                    <label for="laptop">Laptop / MacBook</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="smartphone" name="deviceType" value="Smartphone">
+                    <label for="smartphone">Smartphone (iOS/Android)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="tablet" name="deviceType" value="Tablet">
+                    <label for="tablet">Tablet / iPad</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="other" name="deviceType" value="Other Hardware">
+                    <label for="other">Other / Smart Device</label>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="form-group">
+            <label for="issueDetails">Connection Issue Details</label>
+            <textarea id="issueDetails" name="issueDetails" rows="4" placeholder="e.g., Signal drops completely when moving to the second-floor corner tables near the windows." required></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">Submit Report</button>
+    </form>
+
+    <div id="status"></div>
+</div>
+
+<script>
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzQzLwXWGER6WWN9vDDezEBzSYYSg2J0MgkiZWkf2kEJcsgE1NzY670aStNmSN7JFEi2Q/exec';
+
+    const form = document.forms['wifiForm'];
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        status.style.color = "#475569";
+        status.innerText = "Transmitting report to database...";
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                status.style.color = "#16a34a";
+                status.innerText = "Report successfully logged. Thank you!";
+                form.reset();
+            })
+            .catch(error => {
+                status.style.color = "#dc2626";
+                status.innerText = "Transmission failed. Check network connection and retry.";
+            });
+    });
+</script>
+
+</body>
+</html>
